@@ -543,6 +543,99 @@
             background: var(--bg-gray);
         }
 
+        /* 分类管理标签 */
+        .category-tab {
+            position: relative;
+        }
+
+        .category-tab .cat-delete-btn {
+            display: none;
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            font-size: 0.65em;
+            line-height: 16px;
+            text-align: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .category-tab:hover .cat-delete-btn,
+        .category-tab.manage-mode .cat-delete-btn {
+            display: block;
+        }
+
+        .category-tab .cat-delete-btn:hover {
+            background: #c0392b;
+        }
+
+        /* 新增分类按钮 */
+        .category-tab.add-cat-tab {
+            border-style: dashed;
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .category-tab.add-cat-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* 分类管理模式下 */
+        .manage-mode .category-tab:not(.add-cat-tab) {
+            padding-right: 24px;
+        }
+
+        /* 管理分类切换按钮 */
+        .manage-cat-btn {
+            background: none;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 0.82em;
+            color: var(--text-light);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .manage-cat-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .manage-cat-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ========== 新增分类弹窗图标选择 ========== */
+        .color-options {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .color-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .color-dot.selected {
+            border-color: var(--text);
+        }
+
         /* 空状态 */
         .empty-state {
             text-align: center;
@@ -701,22 +794,22 @@
             </div>
             <div class="scene-grid">
                 <!-- 四大场景卡片 -->
-                <div class="scene-card" onclick="openScene('hiking')">
+                <div class="scene-card" onclick="openTripModal('hiking')">
                     <span class="scene-icon">🥾</span>
                     <div class="scene-name">日常登山</div>
                     <div class="scene-desc">单日往返</div>
                 </div>
-                <div class="scene-card" onclick="openScene('trekking')">
+                <div class="scene-card" onclick="openTripModal('trekking')">
                     <span class="scene-icon">🏔️</span>
                     <div class="scene-name">常规徒步</div>
                     <div class="scene-desc">多日轻装</div>
                 </div>
-                <div class="scene-card" onclick="openScene('highalt')">
+                <div class="scene-card" onclick="openTripModal('highalt')">
                     <span class="scene-icon">❄️</span>
                     <div class="scene-name">高海拔徒步</div>
                     <div class="scene-desc">技术路段</div>
                 </div>
-                <div class="scene-card" onclick="openScene('camping')">
+                <div class="scene-card" onclick="openTripModal('camping')">
                     <span class="scene-icon">⛺</span>
                     <div class="scene-name">露营</div>
                     <div class="scene-desc">过夜装备</div>
@@ -734,9 +827,12 @@
         <div class="header">
             <div class="header-left">
                 <span class="back-arrow" onclick="showPage('homePage')">←</span>
-                <h1 id="checklistTitle">装备清单</h1>
+                <div>
+                    <h1 id="checklistTitle">装备清单</h1>
+                    <div id="tripInfo" style="font-size:0.75em;color:var(--text-light);font-weight:400;"></div>
+                </div>
             </div>
-            <button class="header-btn" onclick="showAddGear()">+ 添加</button>
+            <button class="header-btn" onclick="scrollToCategory()">📂 分类</button>
         </div>
         <div class="checklist-content">
             <!-- 进度条 -->
@@ -749,7 +845,9 @@
                 <input type="text" class="add-gear-input" id="addGearInput" placeholder="输入装备名称..." onkeydown="if(event.key==='Enter')confirmAddGear()">
                 <button class="add-gear-btn" onclick="confirmAddGear()">添加</button>
             </div>
-            <!-- 装备列表容器 -->
+            <!-- 分类快捷跳转锚点 -->
+            <div id="categoryAnchors" style="display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;"></div>
+            <!-- 装备列表容器（按分类分组） -->
             <div id="gearList"></div>
         </div>
         <!-- 底部操作栏 -->
@@ -772,6 +870,7 @@
         <div class="result-content">
             <div class="result-scene">
                 <h3 id="resultSceneName">日常登山</h3>
+                <div id="resultTripInfo" style="font-size:0.85em;color:var(--text-light);margin-top:4px;"></div>
                 <p id="resultDate"></p>
             </div>
             <div class="result-stats" id="resultStats"></div>
@@ -797,16 +896,61 @@
         </div>
         <div class="library-content">
             <!-- 分类标签 -->
-            <div class="category-tabs" id="categoryTabs">
-                <div class="category-tab active" data-category="all" onclick="filterLibrary('all', this)">全部</div>
-                <div class="category-tab" data-category="wear" onclick="filterLibrary('wear', this)">穿着类</div>
-                <div class="category-tab" data-category="sleep" onclick="filterLibrary('sleep', this)">睡眠系统</div>
-                <div class="category-tab" data-category="camp" onclick="filterLibrary('camp', this)">露营系统</div>
-                <div class="category-tab" data-category="food" onclick="filterLibrary('food', this)">补给</div>
-                <div class="category-tab" data-category="other" onclick="filterLibrary('other', this)">其他</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+                <div class="category-tabs" id="categoryTabs" style="flex:1;margin-bottom:0;"></div>
+                <button class="manage-cat-btn" id="manageCatBtn" onclick="toggleManageCategory()">管理</button>
             </div>
             <!-- 装备库列表 -->
             <div id="libraryList"></div>
+        </div>
+    </div>
+
+    <!-- ========== 新建行程弹窗 ========== -->
+    <div class="modal-overlay" id="tripModal">
+        <div class="modal">
+            <h3>新建行程</h3>
+            <div class="form-group">
+                <label>行程名称 *</label>
+                <input type="text" class="form-input" id="tripNameInput" placeholder="例如：端午武功山徒步">
+            </div>
+            <div class="form-group">
+                <label>出发日期</label>
+                <input type="date" class="form-input" id="tripDateInput">
+            </div>
+            <div class="form-group">
+                <label>行程天数</label>
+                <input type="number" class="form-input" id="tripDaysInput" placeholder="输入天数" min="1" value="1">
+            </div>
+            <div class="modal-actions">
+                <button class="action-btn secondary" onclick="closeTripModal()">取消</button>
+                <button class="action-btn primary" onclick="confirmTrip()">开始核对</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 新增分类弹窗 ========== -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal">
+            <h3>新增分类</h3>
+            <div class="form-group">
+                <label>分类名称 *</label>
+                <input type="text" class="form-input" id="categoryNameInput" placeholder="例如：医疗包">
+            </div>
+            <div class="form-group">
+                <label>选择图标</label>
+                <div class="color-options" id="iconOptions">
+                    <span onclick="selectCatIcon(this)" style="font-size:1.4em;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background 0.2s;">📦</span>
+                    <span onclick="selectCatIcon(this)" style="font-size:1.4em;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background 0.2s;">🩹</span>
+                    <span onclick="selectCatIcon(this)" style="font-size:1.4em;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background 0.2s;">⚡</span>
+                    <span onclick="selectCatIcon(this)" style="font-size:1.4em;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background 0.2s;">🔧</span>
+                    <span onclick="selectCatIcon(this)" style="font-size:1.4em;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background 0.2s;">🧴</span>
+                    <span onclick="selectCatIcon(this)" style="font-size:1.4em;cursor:pointer;padding:4px 6px;border-radius:8px;transition:background 0.2s;">📂</span>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="action-btn secondary" onclick="closeCategoryModal()">取消</button>
+                <button class="action-btn primary" onclick="saveCategory()">保存</button>
+            </div>
         </div>
     </div>
 
@@ -845,203 +989,399 @@
 
     <script>
     /* ====================================================================================
-     *  全局配置与数据
-     * ==================================================================================== */
-
-    // 场景默认装备清单（极简配置，后续可自行扩展）
-    const SCENE_GEARS = {
-        hiking: {
-            name: '日常登山',
-            gears: [
-                '登山鞋', '速干袜', '速干衣裤', '防晒帽',
-                '登山包（20-30L）', '水（≥1.5L）', '能量食品',
-                '防晒霜', '手机', '充电宝', '雨具', '急救包'
-            ]
-        },
-        trekking: {
-            name: '常规徒步',
-            gears: [
-                '徒步鞋', '速干袜（备用）', '速干衣裤', '冲锋衣',
-                '登山包（30-50L）', '睡袋（按需）', '水（≥2L）',
-                '路餐', '头灯', '登山杖', '防晒用品', '急救包',
-                '个人证件', '垃圾袋'
-            ]
-        },
-        highalt: {
-            name: '高海拔徒步',
-            gears: [
-                '高帮登山鞋', '厚袜（备用多双）', '排汗内衣', '抓绒衣',
-                '冲锋衣裤', '羽绒服', '登山包（50L+）', '睡袋（-15℃）',
-                '登山杖', '头灯（备用电池）', '雪套', '护膝',
-                '保温杯', '高原零食', '防晒（SPF50+）', '墨镜',
-                '急救包（含高原药）', '对讲机'
-            ]
-        },
-        camping: {
-            name: '露营',
-            gears: [
-                '帐篷', '睡袋', '防潮垫', '露营灯/头灯',
-                '炊具套装', '燃料', '食材', '饮用水',
-                '折叠椅', '天幕/遮阳棚', '冰柜/冷藏箱',
-                '个人卫生用品', '换洗衣物', '垃圾袋', '急救包'
-            ]
-        }
-    };
-
-    // 当前状态
-    let currentScene = '';
-    let currentGears = [];       // 当前场景的装备列表（含临时添加）
-    let checkedGears = new Set(); // 已勾选的装备索引
-    let editingGearId = null;    // 正在编辑的装备ID（装备库）
-    let currentCategory = 'all'; // 当前装备库筛选分类
-
-    /* ====================================================================================
      *  页面切换
      * ==================================================================================== */
     function showPage(pageId) {
-        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        try {
+        alert('showPage called: ' + pageId);
+        console.log('showPage called:', pageId);
+        document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
         document.getElementById(pageId).classList.add('active');
         window.scrollTo(0, 0);
+        } catch(e) { alert('showPage error: ' + e.message); }
+    }
+    console.log('showPage defined:', typeof showPage);
+
+    /* ====================================================================================
+     *  全局配置与数据
+     * ==================================================================================== */
+
+    // 场景默认装备清单（按分类组织，key 对应装备库分类）
+    var SCENE_DEFAULTS = {
+        hiking:   { name: '日常登山', days: 1,  icon: '🥾' },
+        trekking: { name: '常规徒步', days: 2,  icon: '🏔️' },
+        highalt:  { name: '高海拔徒步', days: 3,  icon: '❄️' },
+        camping:  { name: '露营',   days: 2,  icon: '⛺' }
+    };
+
+    // 当前行程信息
+    var currentTrip = null;
+    // 当前场景 key
+    var currentScene = '';
+    // 当前装备库分类顺序（控制展示顺序）
+    var CATEGORY_ORDER = ['wear', 'sleep', 'camp', 'food', 'other'];
+
+    // 当前勾选状态：{ categoryKey: { uid: true } }
+    var checkedGears = {};
+
+    // 临时新增装备（不写入装备库，仅本次行程有效）：{ categoryKey: [gearName, ...] }
+    var tempGears = {};
+
+    var editingGearId = null;
+    var currentCategory = 'all';
+    var isManageCategory = false;
+    var selectedCatIcon = '📦';
+
+    var BUILTIN_CATEGORIES = ['wear', 'sleep', 'camp', 'food', 'other'];
+
+    // 获取用户自定义分类列表
+    function getCustomCategories() {
+        var data = localStorage.getItem('outdoor_custom_categories');
+        return data ? JSON.parse(data) : [];
+    }
+
+    function saveCustomCategories(cats) {
+        localStorage.setItem('outdoor_custom_categories', JSON.stringify(cats));
+    }
+
+    // 获取所有分类（内置 + 自定义）
+    function getAllCategories() {
+        var builtin = [
+            { key: 'all',     name: '全部',     icon: '' },
+            { key: 'wear',    name: '穿着类',   icon: '' },
+            { key: 'sleep',   name: '睡眠系统', icon: '' },
+            { key: 'camp',    name: '露营系统', icon: '' },
+            { key: 'food',    name: '补给',     icon: '' },
+            { key: 'other',   name: '其他',     icon: '' }
+        ];
+        var custom = getCustomCategories();
+        return builtin.concat(custom);
     }
 
     /* ====================================================================================
-     *  场景页：打开指定场景的装备勾选页
+     *  新建行程弹窗
      * ==================================================================================== */
-    function openScene(sceneKey) {
+    function openTripModal(sceneKey) {
         currentScene = sceneKey;
-        const scene = SCENE_GEARS[sceneKey];
-        // 重置状态
-        currentGears = [...scene.gears];
-        checkedGears.clear();
-        // 更新标题
-        document.getElementById('checklistTitle').textContent = scene.name;
-        // 渲染列表
-        renderGearList();
+        var def = SCENE_DEFAULTS[sceneKey];
+        document.getElementById('tripNameInput').value = '';
+        // 默认出发日期为今天
+        var today = new Date().toISOString().slice(0,10);
+        document.getElementById('tripDateInput').value = today;
+        document.getElementById('tripDaysInput').value = def.days;
+        document.getElementById('tripModal').classList.add('show');
+        setTimeout(function(){ document.getElementById('tripNameInput').focus(); }, 100);
+    }
+
+    function closeTripModal() {
+        document.getElementById('tripModal').classList.remove('show');
+    }
+
+    function confirmTrip() {
+        var name = document.getElementById('tripNameInput').value.trim();
+        if (!name) {
+            showToast('请输入行程名称');
+            return;
+        }
+        var date = document.getElementById('tripDateInput').value;
+        var days = parseInt(document.getElementById('tripDaysInput').value) || 1;
+        currentTrip = { name: name, date: date, days: days };
+        closeTripModal();
+        renderChecklistPage();
         showPage('checklistPage');
     }
 
     /* ====================================================================================
-     *  装备列表渲染
+     *  渲染装备勾选页（按分类分组）
      * ==================================================================================== */
-    function renderGearList() {
-        const container = document.getElementById('gearList');
+    function renderChecklistPage() {
+        var sceneDef = SCENE_DEFAULTS[currentScene];
+        // 更新标题和行程信息
+        document.getElementById('checklistTitle').textContent = sceneDef.name;
+        var info = '';
+        if (currentTrip) {
+            info += currentTrip.name;
+            if (currentTrip.date) info += '  ·  ' + currentTrip.date;
+            if (currentTrip.days > 1) info += '  ·  ' + currentTrip.days + '天';
+        }
+        document.getElementById('tripInfo').textContent = info;
+
+        // 构建分类锚点条
+        renderCategoryAnchors();
+
+        // 渲染分组装备列表
+        renderGearByCategory();
+    }
+
+    // 渲染分类快捷锚点
+    function renderCategoryAnchors() {
+        var container = document.getElementById('categoryAnchors');
         container.innerHTML = '';
-        currentGears.forEach((gear, index) => {
-            const isChecked = checkedGears.has(index);
-            const div = document.createElement('div');
-            div.className = 'gear-item' + (isChecked ? ' checked' : '');
-            div.innerHTML = `
-                <div class="gear-checkbox ${isChecked ? 'checked' : ''}" onclick="toggleGear(${index})"></div>
-                <span class="gear-label" onclick="toggleGear(${index})">${gear}</span>
-                <button class="gear-delete-btn" onclick="removeGear(${index})" title="移除">✕</button>
-            `;
-            container.appendChild(div);
+        var allCats = getAllCategories();
+        // 只显示有装备的分类 + 全部
+        var library = getLibrary();
+        allCats.forEach(function(cat) {
+            if (cat.key === 'all') {
+                var span = document.createElement('span');
+                span.textContent = '全部';
+                span.style.cssText = 'font-size:0.78em;padding:4px 12px;background:var(--primary);color:white;border-radius:16px;white-space:nowrap;cursor:pointer;';
+                span.onclick = function() { document.getElementById('gearList').scrollIntoView({behavior:'smooth'}); };
+                container.appendChild(span);
+            } else {
+                // 检查该分类是否有装备
+                var hasGear = library.some(function(g) { return g.category === cat.key; }) || (tempGears[cat.key] && tempGears[cat.key].length > 0);
+                if (!hasGear) return;
+                var span = document.createElement('span');
+                span.textContent = cat.name;
+                span.style.cssText = 'font-size:0.78em;padding:4px 12px;background:var(--bg);border:1px solid var(--border);border-radius:16px;white-space:nowrap;cursor:pointer;';
+                span.onclick = function() { var el = document.getElementById('cat-section-' + cat.key); if (el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
+                container.appendChild(span);
+            }
         });
+    }
+
+    function scrollToCategory() {
+        // 点击分类按钮，滚动到第一个有装备的分类
+        var library = getLibrary();
+        for (var i = 0; i < CATEGORY_ORDER.length; i++) {
+            var key = CATEGORY_ORDER[i];
+            var has = library.some(function(g) { return g.category === key; }) || (tempGears[key] && tempGears[key].length > 0);
+            if (has) {
+                var el = document.getElementById('cat-section-' + key);
+                if (el) { el.scrollIntoView({behavior:'smooth',block:'start'}); break; }
+            }
+        }
+    }
+
+    // 按分类分组渲染装备列表
+    function renderGearByCategory() {
+        var container = document.getElementById('gearList');
+        container.innerHTML = '';
+        var library = getLibrary();
+
+        // 先确保 checkedGears 结构正确
+        CATEGORY_ORDER.forEach(function(catKey) {
+            if (!checkedGears[catKey]) checkedGears[catKey] = {};
+        });
+
+        CATEGORY_ORDER.forEach(function(catKey) {
+            // 该分类下的装备库装备
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            // 该分类下的临时装备
+            var tempList = tempGears[catKey] || [];
+            if (catGears.length === 0 && tempList.length === 0) return;
+
+            // 分类标题
+            var catName = getCategoryName(catKey);
+            var section = document.createElement('div');
+            section.id = 'cat-section-' + catKey;
+            section.style.cssText = 'margin-bottom:8px;';
+
+            var title = document.createElement('div');
+            title.style.cssText = 'font-size:0.82em;color:var(--text-light);padding:8px 4px 6px;font-weight:500;';
+            title.textContent = catName + '（' + (catGears.length + tempList.length) + '）';
+            section.appendChild(title);
+
+            // 装备库中的装备
+            catGears.forEach(function(gear, idx) {
+                var realIdx = library.indexOf(gear);
+                var div = createGearItem(gear.name, catKey, 'lib_' + realIdx, false);
+                section.appendChild(div);
+            });
+
+            // 临时装备
+            tempList.forEach(function(name, idx) {
+                var div = createGearItem(name, catKey, 'tmp_' + idx, true);
+                section.appendChild(div);
+            });
+
+            container.appendChild(section);
+        });
+
         updateProgress();
     }
 
-    /* ====================================================================================
-     *  装备勾选/取消
-     * ==================================================================================== */
-    function toggleGear(index) {
-        if (checkedGears.has(index)) {
-            checkedGears.delete(index);
-        } else {
-            checkedGears.add(index);
-        }
-        renderGearList();
+    // 创建单个装备项 DOM
+    function createGearItem(name, catKey, uid, isTemp) {
+        var checked = checkedGears[catKey] && checkedGears[catKey][uid];
+        var div = document.createElement('div');
+        div.className = 'gear-item' + (checked ? ' checked' : '');
+        div.innerHTML =
+            '<div class="gear-checkbox ' + (checked ? 'checked' : '') + '" onclick="toggleGear(\'' + catKey + '\',\'' + uid + '\')"></div>' +
+            '<span class="gear-label" onclick="toggleGear(\'' + catKey + '\',\'' + uid + '\')">' + name + '</span>' +
+            (isTemp ? '<button class="gear-delete-btn" onclick="removeTempGear(\'' + catKey + '\',' + uid.split('_')[1] + ')" title="移除">✕</button>' : '');
+        return div;
     }
 
     /* ====================================================================================
-     *  添加/移除装备（临时，本次有效）
+     *  装备勾选/取消（按分类 uid 索引）
+     * ==================================================================================== */
+    function toggleGear(catKey, uid) {
+        if (!checkedGears[catKey]) checkedGears[catKey] = {};
+        if (checkedGears[catKey][uid]) {
+            delete checkedGears[catKey][uid];
+        } else {
+            checkedGears[catKey][uid] = true;
+        }
+        renderGearByCategory();
+    }
+
+    /* ====================================================================================
+     *  临时添加/移除装备
      * ==================================================================================== */
     function showAddGear() {
+        // 改为弹出分类选择，再输入装备名
         document.getElementById('addGearBar').style.display = 'flex';
+        document.getElementById('addGearInput').setAttribute('data-cat', 'other');
         document.getElementById('addGearInput').focus();
     }
 
     function confirmAddGear() {
-        const input = document.getElementById('addGearInput');
-        const name = input.value.trim();
+        var input = document.getElementById('addGearInput');
+        var name = input.value.trim();
         if (!name) return;
-        currentGears.push(name);
+        var cat = input.getAttribute('data-cat') || 'other';
+        if (!tempGears[cat]) tempGears[cat] = [];
+        tempGears[cat].push(name);
         input.value = '';
-        renderGearList();
+        renderGearByCategory();
+        renderCategoryAnchors();
     }
 
-    function removeGear(index) {
-        currentGears.splice(index, 1);
-        // 重新计算 checkedGears 的索引
-        const newChecked = new Set();
-        checkedGears.forEach(i => {
-            if (i < index) newChecked.add(i);
-            else if (i > index) newChecked.add(i - 1);
-        });
-        checkedGears = newChecked;
-        renderGearList();
+    function removeTempGear(catKey, idx) {
+        if (tempGears[catKey]) {
+            tempGears[catKey].splice(idx, 1);
+            // 清理 checkedGears 中对应 tmp 索引
+            var newTmp = {};
+            Object.keys(checkedGears[catKey]).forEach(function(k) {
+                if (k.indexOf('tmp_') === 0) {
+                    var oldIdx = parseInt(k.split('_')[1]);
+                    if (oldIdx < idx) newTmp['tmp_' + oldIdx] = true;
+                    else if (oldIdx > idx) newTmp['tmp_' + (oldIdx - 1)] = true;
+                } else {
+                    newTmp[k] = true;
+                }
+            });
+            // 重新构建
+            checkedGears[catKey] = {};
+            tempGears[catKey].forEach(function(_, i) { if (newTmp['tmp_' + i]) checkedGears[catKey]['tmp_' + i] = true; });
+            // 保留 lib 项
+            Object.keys(newTmp).forEach(function(k) { if (k.indexOf('lib_') === 0) checkedGears[catKey][k] = true; });
+        }
+        renderGearByCategory();
+        renderCategoryAnchors();
     }
 
     /* ====================================================================================
      *  全选 / 清空
      * ==================================================================================== */
     function selectAllGear() {
-        currentGears.forEach((_, i) => checkedGears.add(i));
-        renderGearList();
+        var library = getLibrary();
+        CATEGORY_ORDER.forEach(function(catKey) {
+            checkedGears[catKey] = {};
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            catGears.forEach(function(gear, idx) {
+                var realIdx = library.indexOf(gear);
+                checkedGears[catKey]['lib_' + realIdx] = true;
+            });
+            var tempList = tempGears[catKey] || [];
+            tempList.forEach(function(_, idx) {
+                checkedGears[catKey]['tmp_' + idx] = true;
+            });
+        });
+        renderGearByCategory();
     }
 
     function clearAllGear() {
-        checkedGears.clear();
-        renderGearList();
+        checkedGears = {};
+        renderGearByCategory();
     }
 
     /* ====================================================================================
      *  进度更新
      * ==================================================================================== */
     function updateProgress() {
-        const total = currentGears.length;
-        const checked = checkedGears.size;
-        const pct = total > 0 ? Math.round(checked / total * 100) : 0;
+        var library = getLibrary();
+        var total = 0, checked = 0;
+        CATEGORY_ORDER.forEach(function(catKey) {
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            var tempList = tempGears[catKey] || [];
+            total += catGears.length + tempList.length;
+            if (checkedGears[catKey]) {
+                Object.keys(checkedGears[catKey]).forEach(function(k) {
+                    if (checkedGears[catKey][k]) checked++;
+                });
+            }
+        });
+        var pct = total > 0 ? Math.round(checked / total * 100) : 0;
         document.getElementById('progressFill').style.width = pct + '%';
-        document.getElementById('progressText').textContent = `已选 ${checked} / ${total} 件`;
+        document.getElementById('progressText').textContent = '已选 ' + checked + ' / ' + total + ' 件';
     }
 
     /* ====================================================================================
      *  生成行程装备单
      * ==================================================================================== */
     function generateList() {
-        const scene = SCENE_GEARS[currentScene];
-        document.getElementById('resultSceneName').textContent = scene.name;
+        var sceneDef = SCENE_DEFAULTS[currentScene];
+        document.getElementById('resultSceneName').textContent = sceneDef.name;
+        var tripInfo = '';
+        if (currentTrip) {
+            tripInfo += currentTrip.name;
+            if (currentTrip.date) tripInfo += '  ·  ' + currentTrip.date;
+            if (currentTrip.days > 1) tripInfo += '  ·  ' + currentTrip.days + '天';
+        }
+        document.getElementById('resultTripInfo').textContent = tripInfo;
         document.getElementById('resultDate').textContent = '生成时间：' + new Date().toLocaleDateString('zh-CN');
-        document.getElementById('resultStats').textContent = `共 ${currentGears.length} 件装备，已核对 ${checkedGears.size} 件`;
 
-        const container = document.getElementById('resultListContent');
+        var library = getLibrary();
+        var total = 0, checked = 0;
+        CATEGORY_ORDER.forEach(function(catKey) {
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            var tempList = tempGears[catKey] || [];
+            total += catGears.length + tempList.length;
+            if (checkedGears[catKey]) {
+                Object.keys(checkedGears[catKey]).forEach(function(k) {
+                    if (checkedGears[catKey][k]) checked++;
+                });
+            }
+        });
+        document.getElementById('resultStats').textContent = '共 ' + total + ' 件装备，已核对 ' + checked + ' 件';
+
+        var container = document.getElementById('resultListContent');
         container.innerHTML = '';
-        // 先展示已勾选的
-        const checked = [];
-        const unchecked = [];
-        currentGears.forEach((gear, i) => {
-            if (checkedGears.has(i)) checked.push(gear);
-            else unchecked.push(gear);
-        });
-        checked.forEach(g => {
-            const div = document.createElement('div');
-            div.className = 'result-item';
-            div.textContent = g;
-            container.appendChild(div);
-        });
-        if (unchecked.length > 0) {
-            const divider = document.createElement('div');
-            divider.style.cssText = 'margin:12px 0 8px;font-size:0.82em;color:#999;';
-            divider.textContent = '— 未勾选 —';
-            container.appendChild(divider);
-            unchecked.forEach(g => {
-                const div = document.createElement('div');
+
+        CATEGORY_ORDER.forEach(function(catKey) {
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            var tempList = tempGears[catKey] || [];
+            if (catGears.length === 0 && tempList.length === 0) return;
+
+            var catName = getCategoryName(catKey);
+            var catTitle = document.createElement('div');
+            catTitle.style.cssText = 'font-size:0.85em;color:var(--text-light);margin:12px 0 6px;font-weight:500;';
+            catTitle.textContent = '—— ' + catName + ' ——';
+            container.appendChild(catTitle);
+
+            catGears.forEach(function(gear, idx) {
+                var realIdx = library.indexOf(gear);
+                var uid = 'lib_' + realIdx;
+                var isChecked = checkedGears[catKey] && checkedGears[catKey][uid];
+                var div = document.createElement('div');
                 div.className = 'result-item';
-                div.style.cssText = 'color:#999;';
-                div.textContent = g;
+                div.style.cssText = isChecked ? '' : 'color:#999;';
+                div.textContent = (isChecked ? '✓ ' : '✗ ') + gear.name;
                 container.appendChild(div);
             });
-        }
+
+            tempList.forEach(function(name, idx) {
+                var uid = 'tmp_' + idx;
+                var isChecked = checkedGears[catKey] && checkedGears[catKey][uid];
+                var div = document.createElement('div');
+                div.className = 'result-item';
+                div.style.cssText = isChecked ? '' : 'color:#999;';
+                div.textContent = (isChecked ? '✓ ' : '✗ ') + name;
+                container.appendChild(div);
+            });
+        });
 
         showPage('resultPage');
     }
@@ -1050,27 +1390,42 @@
      *  复制 / 分享结果
      * ==================================================================================== */
     function copyResult() {
-        const sceneName = SCENE_GEARS[currentScene].name;
-        let text = `【${sceneName}装备清单】\n`;
-        text += `生成时间：${new Date().toLocaleDateString('zh-CN')}\n`;
-        text += `已核对：${checkedGears.size} / ${currentGears.length}\n\n`;
-        const checked = [];
-        const unchecked = [];
-        currentGears.forEach((gear, i) => {
-            if (checkedGears.has(i)) checked.push('✓ ' + gear);
-            else unchecked.push('✗ ' + gear);
-        });
-        text += '【已核对】\n' + checked.join('\n') + '\n\n';
-        if (unchecked.length > 0) {
-            text += '【未核对】\n' + unchecked.join('\n');
+        var sceneDef = SCENE_DEFAULTS[currentScene];
+        var text = '【' + sceneDef.name + '装备清单】\n';
+        if (currentTrip) {
+            text += currentTrip.name;
+            if (currentTrip.date) text += '  ' + currentTrip.date;
+            if (currentTrip.days > 1) text += '  ' + currentTrip.days + '天';
+            text += '\n';
         }
+        text += '生成时间：' + new Date().toLocaleDateString('zh-CN') + '\n\n';
 
-        // 使用 Clipboard API
+        var library = getLibrary();
+        var lines = [];
+        CATEGORY_ORDER.forEach(function(catKey) {
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            var tempList = tempGears[catKey] || [];
+            if (catGears.length === 0 && tempList.length === 0) return;
+            lines.push('【' + getCategoryName(catKey) + '】');
+            catGears.forEach(function(gear, _i) {
+                var realIdx = library.indexOf(gear);
+                var uid = 'lib_' + realIdx;
+                var ok = checkedGears[catKey] && checkedGears[catKey][uid];
+                lines.push((ok ? '✓ ' : '✗ ') + gear.name);
+            });
+            tempList.forEach(function(name, _i) {
+                var uid = 'tmp_' + _i;
+                var ok = checkedGears[catKey] && checkedGears[catKey][uid];
+                lines.push((ok ? '✓ ' : '✗ ') + name);
+            });
+            lines.push('');
+        });
+        text += lines.join('\n');
+
         if (navigator.clipboard) {
-            navigator.clipboard.writeText(text).then(() => showToast('清单已复制到剪贴板'));
+            navigator.clipboard.writeText(text).then(function() { showToast('清单已复制到剪贴板'); });
         } else {
-            // 降级方案
-            const ta = document.createElement('textarea');
+            var ta = document.createElement('textarea');
             ta.value = text;
             document.body.appendChild(ta);
             ta.select();
@@ -1081,14 +1436,28 @@
     }
 
     function shareResult() {
-        const sceneName = SCENE_GEARS[currentScene].name;
-        let text = `【${sceneName}装备清单】\n`;
-        currentGears.forEach((gear, i) => {
-            text += (checkedGears.has(i) ? '✓ ' : '✗ ') + gear + '\n';
+        var sceneDef = SCENE_DEFAULTS[currentScene];
+        var text = '【' + sceneDef.name + '装备清单】\n';
+        var library = getLibrary();
+        CATEGORY_ORDER.forEach(function(catKey) {
+            var catGears = library.filter(function(g) { return g.category === catKey; });
+            var tempList = tempGears[catKey] || [];
+            if (catGears.length === 0 && tempList.length === 0) return;
+            catGears.forEach(function(gear) {
+                var realIdx = library.indexOf(gear);
+                var uid = 'lib_' + realIdx;
+                var ok = checkedGears[catKey] && checkedGears[catKey][uid];
+                text += (ok ? '✓ ' : '✗ ') + gear.name + '\n';
+            });
+            tempList.forEach(function(name, _i) {
+                var uid = 'tmp_' + _i;
+                var ok = checkedGears[catKey] && checkedGears[catKey][uid];
+                text += (ok ? '✓ ' : '✗ ') + name + '\n';
+            });
         });
 
         if (navigator.share) {
-            navigator.share({ title: sceneName + '装备清单', text: text });
+            navigator.share({ title: sceneDef.name + '装备清单', text: text });
         } else {
             copyResult();
             showToast('已复制，可粘贴分享');
@@ -1099,7 +1468,7 @@
      *  装备库功能（本地存储）
      * ==================================================================================== */
     function getLibrary() {
-        const data = localStorage.getItem('outdoor_gear_library');
+        var data = localStorage.getItem('outdoor_gear_library');
         return data ? JSON.parse(data) : [];
     }
 
@@ -1109,71 +1478,165 @@
 
     // 渲染装备库列表
     function renderLibrary() {
-        const library = getLibrary();
-        const container = document.getElementById('libraryList');
+        var library = getLibrary();
+        var container = document.getElementById('libraryList');
 
-        // 筛选
-        const filtered = currentCategory === 'all'
+        var filtered = currentCategory === 'all'
             ? library
-            : library.filter(g => g.category === currentCategory);
+            : library.filter(function(g) { return g.category === currentCategory; });
 
         if (filtered.length === 0) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <div class="empty-state-icon">📦</div>
-                    <p>暂无装备，点击右上角"+ 新增"添加</p>
-                </div>
-            `;
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📦</div><p>暂无装备，点击右上角"+ 新增"添加</p></div>';
             return;
         }
 
         container.innerHTML = '';
-        filtered.forEach(gear => {
-            const div = document.createElement('div');
+        filtered.forEach(function(gear) {
+            var div = document.createElement('div');
             div.className = 'library-item';
-            let meta = '';
+            var meta = '';
             if (gear.weight) meta += gear.weight + 'g  ';
             if (gear.date) meta += '购买于 ' + gear.date;
-            div.innerHTML = `
-                <div class="library-item-info">
-                    <div class="library-item-name">${gear.name}</div>
-                    <div class="library-item-meta">${getCategoryName(gear.category)}${meta ? '  ·  ' + meta : ''}</div>
-                </div>
-                <div class="library-item-actions">
-                    <button class="library-item-btn edit" onclick="editGear('${gear.id}')">✎</button>
-                    <button class="library-item-btn delete" onclick="deleteGear('${gear.id}')">✕</button>
-                </div>
-            `;
+            div.innerHTML =
+                '<div class="library-item-info"><div class="library-item-name">' + gear.name + '</div>' +
+                '<div class="library-item-meta">' + getCategoryName(gear.category) + (meta ? '  ·  ' + meta : '') + '</div></div>' +
+                '<div class="library-item-actions">' +
+                '<button class="library-item-btn edit" onclick="editGear(\'' + gear.id + '\')">✎</button>' +
+                '<button class="library-item-btn delete" onclick="deleteLibraryGear(\'' + gear.id + '\')">✕</button>' +
+                '</div>';
             container.appendChild(div);
         });
     }
 
     function getCategoryName(key) {
-        const map = { wear: '穿着类', sleep: '睡眠系统', camp: '露营系统', food: '补给', other: '其他' };
-        return map[key] || '其他';
+        var map = { wear: '穿着类', sleep: '睡眠系统', camp: '露营系统', food: '补给', other: '其他' };
+        if (map[key]) return map[key];
+        var custom = getCustomCategories();
+        var found = custom.find(function(c) { return c.key === key; });
+        return found ? found.name : key;
     }
 
-    // 分类筛选
+    // 渲染分类标签栏
+    function renderCategoryTabs() {
+        var container = document.getElementById('categoryTabs');
+        var categories = getAllCategories();
+        container.innerHTML = '';
+        categories.forEach(function(cat) {
+            var tab = document.createElement('div');
+            tab.className = 'category-tab' + (currentCategory === cat.key ? ' active' : '') + (isManageCategory ? ' manage-mode' : '');
+            tab.setAttribute('data-category', cat.key);
+            if (cat.key !== 'all' && isManageCategory) {
+                tab.innerHTML = cat.name + '<button class="cat-delete-btn" onclick="deleteCategory(\'' + cat.key + '\', event)">✕</button>';
+            } else {
+                tab.textContent = cat.name;
+            }
+            if (cat.key === 'all') {
+                tab.onclick = function() { filterLibrary('all', tab); };
+            } else {
+                tab.onclick = function() { filterLibrary(cat.key, tab); };
+            }
+            container.appendChild(tab);
+        });
+        if (isManageCategory) {
+            var addTab = document.createElement('div');
+            addTab.className = 'category-tab add-cat-tab';
+            addTab.textContent = '+ 新增分类';
+            addTab.onclick = function() { openCategoryModal(); };
+            container.appendChild(addTab);
+        }
+        var btn = document.getElementById('manageCatBtn');
+        if (btn) {
+            btn.textContent = isManageCategory ? '完成' : '管理';
+            btn.classList.toggle('active', isManageCategory);
+        }
+    }
+
+    function toggleManageCategory() {
+        isManageCategory = !isManageCategory;
+        renderCategoryTabs();
+    }
+
+    function openCategoryModal() {
+        selectedCatIcon = '📦';
+        document.getElementById('categoryNameInput').value = '';
+        var icons = document.querySelectorAll('#iconOptions span');
+        for (var i = 0; i < icons.length; i++) {
+            icons[i].style.background = '';
+            if (i === 0) icons[i].style.background = 'rgba(45,106,79,0.15)';
+        }
+        document.getElementById('categoryModal').classList.add('show');
+        setTimeout(function() { document.getElementById('categoryNameInput').focus(); }, 100);
+    }
+
+    function closeCategoryModal() {
+        document.getElementById('categoryModal').classList.remove('show');
+    }
+
+    function selectCatIcon(el) {
+        document.querySelectorAll('#iconOptions span').forEach(function(s) { s.style.background = ''; });
+        el.style.background = 'rgba(45,106,79,0.15)';
+        selectedCatIcon = el.textContent;
+    }
+
+    function saveCategory() {
+        var name = document.getElementById('categoryNameInput').value.trim();
+        if (!name) { showToast('请输入分类名称'); return; }
+        var custom = getCustomCategories();
+        if (custom.some(function(c) { return c.name === name; })) { showToast('该分类名称已存在'); return; }
+        var key = 'cat_' + Date.now();
+        custom.push({ key: key, name: name, icon: selectedCatIcon });
+        saveCustomCategories(custom);
+        closeCategoryModal();
+        renderCategoryTabs();
+        showToast('分类「' + name + '」已添加');
+    }
+
+    function deleteCategory(key, event) {
+        if (event) event.stopPropagation();
+        var custom = getCustomCategories();
+        var cat = custom.find(function(c) { return c.key === key; });
+        if (!cat) return;
+        if (!confirm('确定删除分类「' + cat.name + '」？\n该分类下的装备将归入「其他」')) return;
+        var library = getLibrary();
+        library.forEach(function(g) { if (g.category === key) g.category = 'other'; });
+        saveLibrary(library);
+        var filtered = custom.filter(function(c) { return c.key !== key; });
+        saveCustomCategories(filtered);
+        if (currentCategory === key) currentCategory = 'all';
+        renderCategoryTabs();
+        renderLibrary();
+        showToast('分类「' + cat.name + '」已删除');
+    }
+
     function filterLibrary(category, tabEl) {
         currentCategory = category;
-        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
-        tabEl.classList.add('active');
+        renderCategoryTabs();
         renderLibrary();
     }
 
-    // 打开新增/编辑弹窗
+    // 打开新增/编辑装备弹窗
     function openGearModal(gearId) {
         editingGearId = gearId || null;
-        const modal = document.getElementById('gearModal');
-        const title = document.getElementById('gearModalTitle');
-        const nameInput = document.getElementById('gearNameInput');
-        const categoryInput = document.getElementById('gearCategoryInput');
-        const weightInput = document.getElementById('gearWeightInput');
-        const dateInput = document.getElementById('gearDateInput');
+        var modal = document.getElementById('gearModal');
+        var title = document.getElementById('gearModalTitle');
+        var nameInput = document.getElementById('gearNameInput');
+        var categoryInput = document.getElementById('gearCategoryInput');
+        var weightInput = document.getElementById('gearWeightInput');
+        var dateInput = document.getElementById('gearDateInput');
+
+        // 动态填充分类选项
+        var allCats = getAllCategories().filter(function(c) { return c.key !== 'all'; });
+        categoryInput.innerHTML = '';
+        allCats.forEach(function(cat) {
+            var opt = document.createElement('option');
+            opt.value = cat.key;
+            opt.textContent = cat.name;
+            categoryInput.appendChild(opt);
+        });
 
         if (gearId) {
-            const library = getLibrary();
-            const gear = library.find(g => g.id === gearId);
+            var library = getLibrary();
+            var gear = library.find(function(g) { return g.id === gearId; });
             title.textContent = '编辑装备';
             nameInput.value = gear.name;
             categoryInput.value = gear.category || 'other';
@@ -1188,7 +1651,7 @@
         }
 
         modal.classList.add('show');
-        setTimeout(() => nameInput.focus(), 100);
+        setTimeout(function() { nameInput.focus(); }, 100);
     }
 
     function closeGearModal() {
@@ -1196,51 +1659,32 @@
         editingGearId = null;
     }
 
-    // 保存装备（新增或编辑）
     function saveGear() {
-        const name = document.getElementById('gearNameInput').value.trim();
-        if (!name) {
-            showToast('请输入装备名称');
-            return;
-        }
-        const category = document.getElementById('gearCategoryInput').value;
-        const weight = document.getElementById('gearWeightInput').value;
-        const date = document.getElementById('gearDateInput').value;
-
-        const library = getLibrary();
-
+        var name = document.getElementById('gearNameInput').value.trim();
+        if (!name) { showToast('请输入装备名称'); return; }
+        var category = document.getElementById('gearCategoryInput').value;
+        var weight = document.getElementById('gearWeightInput').value;
+        var date = document.getElementById('gearDateInput').value;
+        var library = getLibrary();
         if (editingGearId) {
-            // 编辑
-            const idx = library.findIndex(g => g.id === editingGearId);
-            if (idx !== -1) {
-                library[idx] = { ...library[idx], name, category, weight, date };
-            }
+            var idx = library.findIndex(function(g) { return g.id === editingGearId; });
+            if (idx !== -1) library[idx] = Object.assign({}, library[idx], { name: name, category: category, weight: weight, date: date });
         } else {
-            // 新增
-            library.push({
-                id: 'gear_' + Date.now(),
-                name,
-                category,
-                weight,
-                date
-            });
+            library.push({ id: 'gear_' + Date.now(), name: name, category: category, weight: weight, date: date });
         }
-
         saveLibrary(library);
         closeGearModal();
         renderLibrary();
         showToast(editingGearId ? '装备已更新' : '装备已添加');
     }
 
-    // 编辑装备
     function editGear(gearId) {
         openGearModal(gearId);
     }
 
-    // 删除装备
-    function deleteGear(gearId) {
+    function deleteLibraryGear(gearId) {
         if (!confirm('确定删除该装备？')) return;
-        const library = getLibrary().filter(g => g.id !== gearId);
+        var library = getLibrary().filter(function(g) { return g.id !== gearId; });
         saveLibrary(library);
         renderLibrary();
         showToast('装备已删除');
@@ -1250,19 +1694,20 @@
      *  Toast 提示
      * ==================================================================================== */
     function showToast(msg) {
-        const toast = document.getElementById('toast');
+        var toast = document.getElementById('toast');
         toast.textContent = msg;
         toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2000);
+        setTimeout(function() { toast.classList.remove('show'); }, 2000);
     }
 
     /* ====================================================================================
      *  初始化
      * ==================================================================================== */
-    // 页面加载时渲染装备库（若当前页是装备库页）
-    // 监听页面切换，动态渲染装备库
-    const observer = new MutationObserver(() => {
+    renderCategoryTabs();
+
+    var observer = new MutationObserver(function() {
         if (document.getElementById('libraryPage').classList.contains('active')) {
+            renderCategoryTabs();
             renderLibrary();
         }
     });
