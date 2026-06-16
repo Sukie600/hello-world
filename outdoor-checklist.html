@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>户外装备自查清单</title>
+    <style>
+        /* ========== CSS 变量 - 全局主题配置 ========== */
+        :root {
+            --primary: #2d6a4f;
+            --primary-light: #52b788;
+            --primary-bg: #f0f7f4;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --bg: #ffffff;
+            --bg-gray: #f8f9fa;
+            --border: #e0e0e0;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+            --radius: 12px;
+        }
+
+        /* ========== 全局基础样式 ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg-gray);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== 页面切换容器 ========== */
+        .page {
+            display: none;
+            padding-bottom: 80px; /* 为底部导航留空间 */
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            background: var(--bg);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .header-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 0.9em;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .header-btn:hover {
+            background: var(--primary-bg);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-arrow {
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* ========== 首页场景卡片 ========== */
+        .home-content {
+            padding: 24px 16px;
+        }
+
+        .home-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .home-title h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .home-title p {
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .scene-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .scene-card {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 24px 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .scene-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .scene-card:active {
+            transform: scale(0.98);
+        }
+
+        .scene-icon {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .scene-name {
+            font-size: 1.05em;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+
+        .scene-desc {
+            font-size: 0.78em;
+            color: var(--text-light);
+        }
+
+        /* ========== 底部导航 ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg);
+            padding: 12px 20px;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+        }
+
+        .nav-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 25px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            box-shadow: 0 2px 8px rgba(45,106,79,0.3);
+        }
+
+        .nav-btn:hover {
+            background: var(--primary-light);
+        }
+
+        .nav-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ========== 装备勾选列表 ========== */
+        .checklist-content {
+            padding: 16px;
+        }
+
+        .progress-bar {
+            background: var(--bg);
+            border-radius: 10px;
+            height: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-text {
+            text-align: center;
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        .gear-item {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+            transition: background 0.2s;
+        }
+
+        .gear-item:hover {
+            background: #fafafa;
+        }
+
+        .gear-item.checked {
+            background: var(--primary-bg);
+        }
+
+        /* 自定义复选框 */
+        .gear-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .gear-checkbox.checked {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .gear-checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .gear-label {
+            flex: 1;
+            font-size: 0.95em;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .gear-item.checked .gear-label {
+            color: var(--text-light);
+            text-decoration: line-through;
+        }
+
+        .gear-delete-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            font-size: 1.1em;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .gear-item:hover .gear-delete-btn {
+            opacity: 0.7;
+        }
+
+        .gear-delete-btn:hover {
+            opacity: 1 !important;
+            background: #fde8e8;
+        }
+
+        /* ========== 添加装备输入框 ========== */
+        .add-gear-bar {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 12px 16px;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .add-gear-input {
+            flex: 1;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.9em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .add-gear-input:focus {
+            border-color: var(--primary);
+        }
+
+        .add-gear-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .add-gear-btn:hover {
+            background: var(--primary-light);
+        }
+
+        /* ========== 底部操作栏 ========== */
+        .action-bar {
+            display: flex;
+            gap: 10px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: var(--radius) var(--radius) 0 0;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 99;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn.secondary {
+            background: var(--bg-gray);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 8px rgba(45,106,79,0.3);
+        }
+
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* ========== 结果页样式 ========== */
+        .result-content {
+            padding: 20px 16px;
+        }
+
+        .result-scene {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .result-scene h3 {
+            font-size: 1.3em;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .result-scene p {
+            font-size: 0.85em;
+            color: var(--text-light);
+        }
+
+        .result-list {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .result-list h4 {
+            font-size: 0.9em;
+            color: var(--text-light);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-item {
+            padding: 8px 0;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-item::before {
+            content: '•';
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .result-stats {
+            text-align: center;
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-bottom: 20px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .result-actions .action-btn {
+            flex: 1;
+        }
+
+        /* ========== 装备库页面 ========== */
+        .library-content {
+            padding: 16px;
+        }
+
+        /* 分类标签 */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .category-tab {
+            background: var(--bg);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 0.85em;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .category-tab.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* 装备库列表项 */
+        .library-item {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        }
+
+        .library-item-info {
+            flex: 1;
+        }
+
+        .library-item-name {
+            font-size: 0.95em;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .library-item-meta {
+            font-size: 0.78em;
+            color: var(--text-light);
+        }
+
+        .library-item-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .library-item-btn {
+            background: none;
+            border: none;
+            padding: 6px 8px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .library-item-btn.edit {
+            color: var(--primary);
+        }
+
+        .library-item-btn.delete {
+            color: #e74c3c;
+        }
+
+        .library-item-btn:hover {
+            background: var(--bg-gray);
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 0.9em;
+        }
+
+        /* ========== 弹窗/模态框 ========== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            animation: modalIn 0.25s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal h3 {
+            font-size: 1.1em;
+            margin-bottom: 18px;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.9em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-actions .action-btn {
+            flex: 1;
+        }
+
+        /* ========== Toast 提示 ========== */
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--text);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 0.85em;
+            z-index: 300;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ========== 响应式适配 ========== */
+        @media (max-width: 380px) {
+            .scene-grid {
+                gap: 10px;
+            }
+            .scene-card {
+                padding: 18px 12px;
+            }
+            .scene-icon {
+                font-size: 2.2em;
+            }
+        }
+
+        @media (min-width: 600px) {
+            .page {
+                max-width: 500px;
+                margin: 0 auto;
+            }
+            .action-bar,
+            .bottom-nav {
+                max-width: 500px;
+                left: 50%;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== Toast 提示 ========== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ========== 首页 ========== -->
+    <div class="page active" id="homePage">
+        <div class="header">
+            <h1>户外装备自查</h1>
+        </div>
+        <div class="home-content">
+            <div class="home-title">
+                <h2>出发前自查</h2>
+                <p>选择出行场景，快速核对装备</p>
+            </div>
+            <div class="scene-grid">
+                <!-- 四大场景卡片 -->
+                <div class="scene-card" onclick="openScene('hiking')">
+                    <span class="scene-icon">🥾</span>
+                    <div class="scene-name">日常登山</div>
+                    <div class="scene-desc">单日往返</div>
+                </div>
+                <div class="scene-card" onclick="openScene('trekking')">
+                    <span class="scene-icon">🏔️</span>
+                    <div class="scene-name">常规徒步</div>
+                    <div class="scene-desc">多日轻装</div>
+                </div>
+                <div class="scene-card" onclick="openScene('highalt')">
+                    <span class="scene-icon">❄️</span>
+                    <div class="scene-name">高海拔徒步</div>
+                    <div class="scene-desc">技术路段</div>
+                </div>
+                <div class="scene-card" onclick="openScene('camping')">
+                    <span class="scene-icon">⛺</span>
+                    <div class="scene-name">露营</div>
+                    <div class="scene-desc">过夜装备</div>
+                </div>
+            </div>
+        </div>
+        <!-- 底部导航：我的装备库 -->
+        <div class="bottom-nav">
+            <button class="nav-btn" onclick="showPage('libraryPage')">📦 我的装备库</button>
+        </div>
+    </div>
+
+    <!-- ========== 场景装备勾选页 ========== -->
+    <div class="page" id="checklistPage">
+        <div class="header">
+            <div class="header-left">
+                <span class="back-arrow" onclick="showPage('homePage')">←</span>
+                <h1 id="checklistTitle">装备清单</h1>
+            </div>
+            <button class="header-btn" onclick="showAddGear()">+ 添加</button>
+        </div>
+        <div class="checklist-content">
+            <!-- 进度条 -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">已选 0 件</div>
+            <!-- 添加装备输入栏（默认隐藏） -->
+            <div class="add-gear-bar" id="addGearBar" style="display:none;">
+                <input type="text" class="add-gear-input" id="addGearInput" placeholder="输入装备名称..." onkeydown="if(event.key==='Enter')confirmAddGear()">
+                <button class="add-gear-btn" onclick="confirmAddGear()">添加</button>
+            </div>
+            <!-- 装备列表容器 -->
+            <div id="gearList"></div>
+        </div>
+        <!-- 底部操作栏 -->
+        <div class="action-bar">
+            <button class="action-btn secondary" onclick="selectAllGear()">全选</button>
+            <button class="action-btn secondary" onclick="clearAllGear()">清空</button>
+            <button class="action-btn primary" onclick="generateList()">生成装备单</button>
+        </div>
+    </div>
+
+    <!-- ========== 行程装备单结果页 ========== -->
+    <div class="page" id="resultPage">
+        <div class="header">
+            <div class="header-left">
+                <span class="back-arrow" onclick="showPage('checklistPage')">←</span>
+                <h1>行程装备单</h1>
+            </div>
+            <button class="header-btn" onclick="shareResult()">分享</button>
+        </div>
+        <div class="result-content">
+            <div class="result-scene">
+                <h3 id="resultSceneName">日常登山</h3>
+                <p id="resultDate"></p>
+            </div>
+            <div class="result-stats" id="resultStats"></div>
+            <div class="result-list">
+                <h4>已选装备清单</h4>
+                <div id="resultListContent"></div>
+            </div>
+            <div class="result-actions">
+                <button class="action-btn secondary" onclick="showPage('checklistPage')">返回修改</button>
+                <button class="action-btn primary" onclick="copyResult()">复制清单</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 装备库页面 ========== -->
+    <div class="page" id="libraryPage">
+        <div class="header">
+            <div class="header-left">
+                <span class="back-arrow" onclick="showPage('homePage')">←</span>
+                <h1>我的装备库</h1>
+            </div>
+            <button class="header-btn" onclick="openGearModal()">+ 新增</button>
+        </div>
+        <div class="library-content">
+            <!-- 分类标签 -->
+            <div class="category-tabs" id="categoryTabs">
+                <div class="category-tab active" data-category="all" onclick="filterLibrary('all', this)">全部</div>
+                <div class="category-tab" data-category="wear" onclick="filterLibrary('wear', this)">穿着类</div>
+                <div class="category-tab" data-category="sleep" onclick="filterLibrary('sleep', this)">睡眠系统</div>
+                <div class="category-tab" data-category="camp" onclick="filterLibrary('camp', this)">露营系统</div>
+                <div class="category-tab" data-category="food" onclick="filterLibrary('food', this)">补给</div>
+                <div class="category-tab" data-category="other" onclick="filterLibrary('other', this)">其他</div>
+            </div>
+            <!-- 装备库列表 -->
+            <div id="libraryList"></div>
+        </div>
+    </div>
+
+    <!-- ========== 装备编辑/新增弹窗 ========== -->
+    <div class="modal-overlay" id="gearModal">
+        <div class="modal">
+            <h3 id="gearModalTitle">新增装备</h3>
+            <div class="form-group">
+                <label>装备名称 *</label>
+                <input type="text" class="form-input" id="gearNameInput" placeholder="例如：登山杖">
+            </div>
+            <div class="form-group">
+                <label>分类</label>
+                <select class="form-input" id="gearCategoryInput">
+                    <option value="wear">穿着类</option>
+                    <option value="sleep">睡眠系统</option>
+                    <option value="camp">露营系统</option>
+                    <option value="food">补给</option>
+                    <option value="other">其他</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>重量（选填）</label>
+                <input type="number" class="form-input" id="gearWeightInput" placeholder="单位 g">
+            </div>
+            <div class="form-group">
+                <label>购买日期（选填）</label>
+                <input type="date" class="form-input" id="gearDateInput">
+            </div>
+            <div class="modal-actions">
+                <button class="action-btn secondary" onclick="closeGearModal()">取消</button>
+                <button class="action-btn primary" onclick="saveGear()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    /* ====================================================================================
+     *  全局配置与数据
+     * ==================================================================================== */
+
+    // 场景默认装备清单（极简配置，后续可自行扩展）
+    const SCENE_GEARS = {
+        hiking: {
+            name: '日常登山',
+            gears: [
+                '登山鞋', '速干袜', '速干衣裤', '防晒帽',
+                '登山包（20-30L）', '水（≥1.5L）', '能量食品',
+                '防晒霜', '手机', '充电宝', '雨具', '急救包'
+            ]
+        },
+        trekking: {
+            name: '常规徒步',
+            gears: [
+                '徒步鞋', '速干袜（备用）', '速干衣裤', '冲锋衣',
+                '登山包（30-50L）', '睡袋（按需）', '水（≥2L）',
+                '路餐', '头灯', '登山杖', '防晒用品', '急救包',
+                '个人证件', '垃圾袋'
+            ]
+        },
+        highalt: {
+            name: '高海拔徒步',
+            gears: [
+                '高帮登山鞋', '厚袜（备用多双）', '排汗内衣', '抓绒衣',
+                '冲锋衣裤', '羽绒服', '登山包（50L+）', '睡袋（-15℃）',
+                '登山杖', '头灯（备用电池）', '雪套', '护膝',
+                '保温杯', '高原零食', '防晒（SPF50+）', '墨镜',
+                '急救包（含高原药）', '对讲机'
+            ]
+        },
+        camping: {
+            name: '露营',
+            gears: [
+                '帐篷', '睡袋', '防潮垫', '露营灯/头灯',
+                '炊具套装', '燃料', '食材', '饮用水',
+                '折叠椅', '天幕/遮阳棚', '冰柜/冷藏箱',
+                '个人卫生用品', '换洗衣物', '垃圾袋', '急救包'
+            ]
+        }
+    };
+
+    // 当前状态
+    let currentScene = '';
+    let currentGears = [];       // 当前场景的装备列表（含临时添加）
+    let checkedGears = new Set(); // 已勾选的装备索引
+    let editingGearId = null;    // 正在编辑的装备ID（装备库）
+    let currentCategory = 'all'; // 当前装备库筛选分类
+
+    /* ====================================================================================
+     *  页面切换
+     * ==================================================================================== */
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    /* ====================================================================================
+     *  场景页：打开指定场景的装备勾选页
+     * ==================================================================================== */
+    function openScene(sceneKey) {
+        currentScene = sceneKey;
+        const scene = SCENE_GEARS[sceneKey];
+        // 重置状态
+        currentGears = [...scene.gears];
+        checkedGears.clear();
+        // 更新标题
+        document.getElementById('checklistTitle').textContent = scene.name;
+        // 渲染列表
+        renderGearList();
+        showPage('checklistPage');
+    }
+
+    /* ====================================================================================
+     *  装备列表渲染
+     * ==================================================================================== */
+    function renderGearList() {
+        const container = document.getElementById('gearList');
+        container.innerHTML = '';
+        currentGears.forEach((gear, index) => {
+            const isChecked = checkedGears.has(index);
+            const div = document.createElement('div');
+            div.className = 'gear-item' + (isChecked ? ' checked' : '');
+            div.innerHTML = `
+                <div class="gear-checkbox ${isChecked ? 'checked' : ''}" onclick="toggleGear(${index})"></div>
+                <span class="gear-label" onclick="toggleGear(${index})">${gear}</span>
+                <button class="gear-delete-btn" onclick="removeGear(${index})" title="移除">✕</button>
+            `;
+            container.appendChild(div);
+        });
+        updateProgress();
+    }
+
+    /* ====================================================================================
+     *  装备勾选/取消
+     * ==================================================================================== */
+    function toggleGear(index) {
+        if (checkedGears.has(index)) {
+            checkedGears.delete(index);
+        } else {
+            checkedGears.add(index);
+        }
+        renderGearList();
+    }
+
+    /* ====================================================================================
+     *  添加/移除装备（临时，本次有效）
+     * ==================================================================================== */
+    function showAddGear() {
+        document.getElementById('addGearBar').style.display = 'flex';
+        document.getElementById('addGearInput').focus();
+    }
+
+    function confirmAddGear() {
+        const input = document.getElementById('addGearInput');
+        const name = input.value.trim();
+        if (!name) return;
+        currentGears.push(name);
+        input.value = '';
+        renderGearList();
+    }
+
+    function removeGear(index) {
+        currentGears.splice(index, 1);
+        // 重新计算 checkedGears 的索引
+        const newChecked = new Set();
+        checkedGears.forEach(i => {
+            if (i < index) newChecked.add(i);
+            else if (i > index) newChecked.add(i - 1);
+        });
+        checkedGears = newChecked;
+        renderGearList();
+    }
+
+    /* ====================================================================================
+     *  全选 / 清空
+     * ==================================================================================== */
+    function selectAllGear() {
+        currentGears.forEach((_, i) => checkedGears.add(i));
+        renderGearList();
+    }
+
+    function clearAllGear() {
+        checkedGears.clear();
+        renderGearList();
+    }
+
+    /* ====================================================================================
+     *  进度更新
+     * ==================================================================================== */
+    function updateProgress() {
+        const total = currentGears.length;
+        const checked = checkedGears.size;
+        const pct = total > 0 ? Math.round(checked / total * 100) : 0;
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressText').textContent = `已选 ${checked} / ${total} 件`;
+    }
+
+    /* ====================================================================================
+     *  生成行程装备单
+     * ==================================================================================== */
+    function generateList() {
+        const scene = SCENE_GEARS[currentScene];
+        document.getElementById('resultSceneName').textContent = scene.name;
+        document.getElementById('resultDate').textContent = '生成时间：' + new Date().toLocaleDateString('zh-CN');
+        document.getElementById('resultStats').textContent = `共 ${currentGears.length} 件装备，已核对 ${checkedGears.size} 件`;
+
+        const container = document.getElementById('resultListContent');
+        container.innerHTML = '';
+        // 先展示已勾选的
+        const checked = [];
+        const unchecked = [];
+        currentGears.forEach((gear, i) => {
+            if (checkedGears.has(i)) checked.push(gear);
+            else unchecked.push(gear);
+        });
+        checked.forEach(g => {
+            const div = document.createElement('div');
+            div.className = 'result-item';
+            div.textContent = g;
+            container.appendChild(div);
+        });
+        if (unchecked.length > 0) {
+            const divider = document.createElement('div');
+            divider.style.cssText = 'margin:12px 0 8px;font-size:0.82em;color:#999;';
+            divider.textContent = '— 未勾选 —';
+            container.appendChild(divider);
+            unchecked.forEach(g => {
+                const div = document.createElement('div');
+                div.className = 'result-item';
+                div.style.cssText = 'color:#999;';
+                div.textContent = g;
+                container.appendChild(div);
+            });
+        }
+
+        showPage('resultPage');
+    }
+
+    /* ====================================================================================
+     *  复制 / 分享结果
+     * ==================================================================================== */
+    function copyResult() {
+        const sceneName = SCENE_GEARS[currentScene].name;
+        let text = `【${sceneName}装备清单】\n`;
+        text += `生成时间：${new Date().toLocaleDateString('zh-CN')}\n`;
+        text += `已核对：${checkedGears.size} / ${currentGears.length}\n\n`;
+        const checked = [];
+        const unchecked = [];
+        currentGears.forEach((gear, i) => {
+            if (checkedGears.has(i)) checked.push('✓ ' + gear);
+            else unchecked.push('✗ ' + gear);
+        });
+        text += '【已核对】\n' + checked.join('\n') + '\n\n';
+        if (unchecked.length > 0) {
+            text += '【未核对】\n' + unchecked.join('\n');
+        }
+
+        // 使用 Clipboard API
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(text).then(() => showToast('清单已复制到剪贴板'));
+        } else {
+            // 降级方案
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('清单已复制到剪贴板');
+        }
+    }
+
+    function shareResult() {
+        const sceneName = SCENE_GEARS[currentScene].name;
+        let text = `【${sceneName}装备清单】\n`;
+        currentGears.forEach((gear, i) => {
+            text += (checkedGears.has(i) ? '✓ ' : '✗ ') + gear + '\n';
+        });
+
+        if (navigator.share) {
+            navigator.share({ title: sceneName + '装备清单', text: text });
+        } else {
+            copyResult();
+            showToast('已复制，可粘贴分享');
+        }
+    }
+
+    /* ====================================================================================
+     *  装备库功能（本地存储）
+     * ==================================================================================== */
+    function getLibrary() {
+        const data = localStorage.getItem('outdoor_gear_library');
+        return data ? JSON.parse(data) : [];
+    }
+
+    function saveLibrary(library) {
+        localStorage.setItem('outdoor_gear_library', JSON.stringify(library));
+    }
+
+    // 渲染装备库列表
+    function renderLibrary() {
+        const library = getLibrary();
+        const container = document.getElementById('libraryList');
+
+        // 筛选
+        const filtered = currentCategory === 'all'
+            ? library
+            : library.filter(g => g.category === currentCategory);
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📦</div>
+                    <p>暂无装备，点击右上角"+ 新增"添加</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = '';
+        filtered.forEach(gear => {
+            const div = document.createElement('div');
+            div.className = 'library-item';
+            let meta = '';
+            if (gear.weight) meta += gear.weight + 'g  ';
+            if (gear.date) meta += '购买于 ' + gear.date;
+            div.innerHTML = `
+                <div class="library-item-info">
+                    <div class="library-item-name">${gear.name}</div>
+                    <div class="library-item-meta">${getCategoryName(gear.category)}${meta ? '  ·  ' + meta : ''}</div>
+                </div>
+                <div class="library-item-actions">
+                    <button class="library-item-btn edit" onclick="editGear('${gear.id}')">✎</button>
+                    <button class="library-item-btn delete" onclick="deleteGear('${gear.id}')">✕</button>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function getCategoryName(key) {
+        const map = { wear: '穿着类', sleep: '睡眠系统', camp: '露营系统', food: '补给', other: '其他' };
+        return map[key] || '其他';
+    }
+
+    // 分类筛选
+    function filterLibrary(category, tabEl) {
+        currentCategory = category;
+        document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+        tabEl.classList.add('active');
+        renderLibrary();
+    }
+
+    // 打开新增/编辑弹窗
+    function openGearModal(gearId) {
+        editingGearId = gearId || null;
+        const modal = document.getElementById('gearModal');
+        const title = document.getElementById('gearModalTitle');
+        const nameInput = document.getElementById('gearNameInput');
+        const categoryInput = document.getElementById('gearCategoryInput');
+        const weightInput = document.getElementById('gearWeightInput');
+        const dateInput = document.getElementById('gearDateInput');
+
+        if (gearId) {
+            const library = getLibrary();
+            const gear = library.find(g => g.id === gearId);
+            title.textContent = '编辑装备';
+            nameInput.value = gear.name;
+            categoryInput.value = gear.category || 'other';
+            weightInput.value = gear.weight || '';
+            dateInput.value = gear.date || '';
+        } else {
+            title.textContent = '新增装备';
+            nameInput.value = '';
+            categoryInput.value = 'other';
+            weightInput.value = '';
+            dateInput.value = '';
+        }
+
+        modal.classList.add('show');
+        setTimeout(() => nameInput.focus(), 100);
+    }
+
+    function closeGearModal() {
+        document.getElementById('gearModal').classList.remove('show');
+        editingGearId = null;
+    }
+
+    // 保存装备（新增或编辑）
+    function saveGear() {
+        const name = document.getElementById('gearNameInput').value.trim();
+        if (!name) {
+            showToast('请输入装备名称');
+            return;
+        }
+        const category = document.getElementById('gearCategoryInput').value;
+        const weight = document.getElementById('gearWeightInput').value;
+        const date = document.getElementById('gearDateInput').value;
+
+        const library = getLibrary();
+
+        if (editingGearId) {
+            // 编辑
+            const idx = library.findIndex(g => g.id === editingGearId);
+            if (idx !== -1) {
+                library[idx] = { ...library[idx], name, category, weight, date };
+            }
+        } else {
+            // 新增
+            library.push({
+                id: 'gear_' + Date.now(),
+                name,
+                category,
+                weight,
+                date
+            });
+        }
+
+        saveLibrary(library);
+        closeGearModal();
+        renderLibrary();
+        showToast(editingGearId ? '装备已更新' : '装备已添加');
+    }
+
+    // 编辑装备
+    function editGear(gearId) {
+        openGearModal(gearId);
+    }
+
+    // 删除装备
+    function deleteGear(gearId) {
+        if (!confirm('确定删除该装备？')) return;
+        const library = getLibrary().filter(g => g.id !== gearId);
+        saveLibrary(library);
+        renderLibrary();
+        showToast('装备已删除');
+    }
+
+    /* ====================================================================================
+     *  Toast 提示
+     * ==================================================================================== */
+    function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+    }
+
+    /* ====================================================================================
+     *  初始化
+     * ==================================================================================== */
+    // 页面加载时渲染装备库（若当前页是装备库页）
+    // 监听页面切换，动态渲染装备库
+    const observer = new MutationObserver(() => {
+        if (document.getElementById('libraryPage').classList.contains('active')) {
+            renderLibrary();
+        }
+    });
+    observer.observe(document.getElementById('libraryPage'), { attributes: true, attributeFilter: ['class'] });
+
+    console.log('户外装备自查清单已就绪 ✅');
+    </script>
+</body>
+</html>
